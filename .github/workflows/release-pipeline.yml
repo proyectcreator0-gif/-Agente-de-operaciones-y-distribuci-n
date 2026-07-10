@@ -1,0 +1,44 @@
+name: Release pipeline
+
+on:
+  repository_dispatch:
+    types: [new-product]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run release pipeline
+        env:
+          GDRIVE_SA_KEY_BASE64: ${{ secrets.GDRIVE_SA_KEY_BASE64 }}
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+          GUMROAD_ACCESS_TOKEN: ${{ secrets.GUMROAD_ACCESS_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FOLDER_ID: ${{ github.event.client_payload.folderId }}
+          FOLDER_NAME: ${{ github.event.client_payload.folderName }}
+          METADATA_JSON: ${{ toJson(github.event.client_payload.metadata) }}
+        run: node scripts/publish.js
+
+      # Amazon KDP no tiene API pública: aquí queda el paquete listo
+      # (portada, archivos y checklist) para la subida manual de ~5 min.
+      - name: Subir paquete de Amazon KDP como artefacto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: amazon-kdp-package-${{ github.event.client_payload.folderName }}
+          path: release-tmp/**/amazon-package/**
+          if-no-files-found: ignore
+          retention-days: 14
