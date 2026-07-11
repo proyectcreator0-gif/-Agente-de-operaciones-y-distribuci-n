@@ -1,3 +1,7 @@
+cat << 'EOF' > .gitignore
 node_modules/
 release-tmp/
 *.log
+agente-de-operaciones-*.json
+.env
+EOF
