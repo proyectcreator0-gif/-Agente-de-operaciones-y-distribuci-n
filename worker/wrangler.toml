@@ -1,0 +1,14 @@
+name = "release-ops-delivery"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+# Crea el namespace con:
+#   npx wrangler kv namespace create DELIVERED_KV
+# y reemplaza "REEMPLAZA_CON_TU_ID" con el id que te devuelva ese comando.
+[[kv_namespaces]]
+binding = "DELIVERED_KV"
+id = "REEMPLAZA_CON_TU_ID"
+
+# Variables no sensibles (secretos van con `wrangler secret put`, ver README)
+[vars]
+SENDER_EMAIL = "ventas@tudominio.com"

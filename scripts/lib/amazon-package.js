@@ -16,17 +16,32 @@ function prepareAmazonPackage(metadata, filePaths, workDir) {
     fs.copyFileSync(f, path.join(outDir, path.basename(f)));
   });
 
+  const priceUsd = (metadata.pricing && metadata.pricing.usd) ?? metadata.price;
+
+  // KDP es mercado de EE.UU.: usa el contenido nativo en inglés si existe.
+  const title = metadata.title_en || metadata.title;
+  const description = metadata.description_en
+    || metadata.description
+    || (metadata.ai_summary && metadata.ai_summary.gumroad_description_suggestion)
+    || '(pendiente de redactar)';
+
+  const keywords = (metadata.keywords_en && metadata.keywords_en.length)
+    ? metadata.keywords_en
+    : ((metadata.keywords && metadata.keywords.length)
+      ? metadata.keywords
+      : ((metadata.ai_summary && metadata.ai_summary.seo_keywords_suggestion) || []));
+
   const checklist = `# Checklist de subida manual — Amazon KDP
 
-Producto: ${metadata.title}
-Precio sugerido: ${metadata.price}
+Producto: ${title}
+Precio sugerido: $${priceUsd} USD (KDP fija regalías en USD para el mercado de EE.UU.)
 
 1. Entra a https://kdp.amazon.com y crea un nuevo título.
-2. Título: ${metadata.title}
-3. Descripción: ${metadata.description || '(pendiente de redactar)'}
-4. Palabras clave: ${(metadata.keywords || []).join(', ') || '(agregar manualmente)'}
+2. Título: ${title}
+3. Descripción: ${description}
+4. Palabras clave: ${keywords.join(', ') || '(agregar manualmente)'}
 5. Sube los archivos de esta misma carpeta.
-6. Fija el precio: ${metadata.price}
+6. Fija el precio: $${priceUsd} USD
 7. Publica y pega el enlace final en la fila correspondiente de Notion.
 `;
 

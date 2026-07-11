@@ -1,6 +1,13 @@
 {
   "title": "Plantilla de planeación semanal",
   "description": "Plantilla editable en Notion y PDF para organizar tu semana en bloques de tiempo.",
+  "title_en": "Weekly Planning Template",
+  "description_en": "Editable Notion and PDF template to organize your week in time blocks.",
   "price": 9.00,
-  "keywords": ["productividad", "plantilla", "planeación", "notion"]
+  "pricing": {
+    "usd": 9.00,
+    "mxn": 180
+  },
+  "keywords": ["productividad", "plantilla", "planeación", "notion"],
+  "keywords_en": ["productivity", "template", "planning", "notion"]
 }

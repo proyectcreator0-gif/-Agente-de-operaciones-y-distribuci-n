@@ -70,7 +70,7 @@ function processNewProductFolder(folderId, folderName) {
     return;
   }
 
-  triggerGithubPipeline(folderId, folderName, metadata);
+  triggerGithubPipeline(folderId, folderName);
   PROPS.setProperty(alreadyProcessedKey, 'true');
 }
 
@@ -88,17 +88,20 @@ function readMetadata(folderId) {
   }
 }
 
-function triggerGithubPipeline(folderId, folderName, metadata) {
+function triggerGithubPipeline(folderId, folderName) {
   const repo = PROPS.getProperty('GITHUB_REPO');
   const token = PROPS.getProperty('GITHUB_TOKEN');
 
+  // El payload va liviano a propósito: el límite de client_payload de GitHub
+  // es de ~64 KB, y la metadata completa (con el árbol de archivos) puede
+  // superarlo fácilmente. GitHub Actions descarga la carpeta completa de
+  // Drive de todos modos, así que lee metadata.json directamente de ahí.
   const url = 'https://api.github.com/repos/' + repo + '/dispatches';
   const payload = {
     event_type: 'new-product',
     client_payload: {
       folderId: folderId,
-      folderName: folderName,
-      metadata: metadata
+      folderName: folderName
     }
   };
 

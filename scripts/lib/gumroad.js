@@ -2,10 +2,27 @@ const fs = require('fs');
 const FormData = require('form-data');
 
 async function publishToGumroad(metadata, filePaths) {
+  // Contenido nativo en inglés, escrito a mano — nunca traducción
+  // automática del español. Si falta, se avisa fuerte en vez de publicar
+  // en inglés con texto en español.
+  const title = metadata.title_en;
+  const description = metadata.description_en;
+
+  if (!title || !description) {
+    console.warn('AVISO: falta title_en/description_en en metadata.json. Se publica igual, pero revisa el listado en Gumroad manualmente.');
+  }
+
+  // Precio limpio del mercado EE.UU./internacional: pricing.usd, no una
+  // conversión del precio en MXN. Asume que tu cuenta de Gumroad está
+  // configurada en USD (Settings → General → Currency).
+  const price = Number(
+    (metadata.pricing && metadata.pricing.usd) ?? metadata.price
+  ) || 0;
+
   const form = new FormData();
-  form.append('name', metadata.title);
-  form.append('description', metadata.description || '');
-  form.append('price', Math.round((metadata.price || 0) * 100)); // Gumroad espera centavos
+  form.append('name', title || metadata.title);
+  form.append('description', description || metadata.description || '');
+  form.append('price', Math.round(price * 100)); // Gumroad espera centavos
   form.append('published', 'true');
 
   const createRes = await fetch(
